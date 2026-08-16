@@ -180,6 +180,7 @@ textarea:focus,input[type=text]:focus,select:focus{outline:2px solid var(--purpl
 
 /* ---------- left rail ---------- */
 .shell{display:grid;grid-template-columns:258px 1fr;align-items:start}
+.shell.norail{grid-template-columns:1fr}
 #rail{
   position:sticky;top:59px;height:calc(100vh - 59px);overflow-y:auto;
   background:var(--paper);border-right:1px solid var(--line);padding:20px 16px 30px;
@@ -499,8 +500,16 @@ function standRowsHTML(){
    --------------------------------------------------------------- */
 function renderRail(){
   const rail = $("#rail");
-  if(S.step < 0){ rail.innerHTML = ""; rail.style.display = "none"; return; }
+  const shell = document.querySelector(".shell");
+  if(S.step < 0){
+    // no rail on the welcome screen, so the grid must collapse to one column
+    // or the content renders inside the empty 258px track
+    rail.innerHTML = ""; rail.style.display = "none";
+    shell.classList.add("norail");
+    return;
+  }
   rail.style.display = "";
+  shell.classList.remove("norail");
 
   const stateOf = i =>
     (i < S.step || (i === S.step && S.phase === "reveal")) ? "done" :
